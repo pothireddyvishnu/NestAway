@@ -1,50 +1,52 @@
 <% layout('/layouts/boilerplate') %>
+<% block('pageStyles').append('<link rel="stylesheet" href="/css/auth.css">') %>
 
-<div class="row mt-3">
-    <h1 class="col-6 offset-3">SignUp on NestAway</h1>
-    <div class="col-6 offset-3">
-        <form
-            action="/signup"
-            method="POST"
-            class="needs-validation"
-            novalidate
-        >
+<section class="account-page" aria-labelledby="account-heading">
+    <aside class="account-intro">
+        <div class="account-home"><i class="fa-regular fa-compass" aria-hidden="true"></i> NestAway.</div>
+        <div>
+            <p class="eyebrow">A LITTLE FURTHER. A LITTLE MORE YOU.</p>
+            <h2>New places.<br />Familiar feelings.</h2>
+            <p>Your next favourite place starts with a simple hello.</p>
+        </div>
+        <ul class="account-benefits">
+            <li><i class="fa-solid fa-house" aria-hidden="true"></i><span>Find your kind of stay<small>Explore homes, retreats, and city escapes.</small></span></li>
+            <li><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i><span>Keep your journeys together<small>Manage your stays from your bookings.</small></span></li>
+            <li><i class="fa-regular fa-star" aria-hidden="true"></i><span>Share the experience<small>Leave reviews and help others discover.</small></span></li>
+        </ul>
+    </aside>
+    <div class="account-form-panel">
+        <span class="account-mobile-mark" aria-hidden="true"><i class="fa-regular fa-compass"></i></span>
+        <p class="eyebrow">MAKE YOURSELF AT HOME</p>
+        <h1 id="account-heading">Create an account</h1>
+        <p class="account-subtitle">Join NestAway and find your next escape.</p>
+        <form action="/signup" method="POST" class="needs-validation account-form" novalidate>
             <div class="mb-3">
                 <label for="username" class="form-label">Username</label>
-                <input
-                    name="username"
-                    id="username"
-                    type="text"
-                    class="form-control"
-                    required
-                />
-
-                <div class="valid-feedback">looks Good!</div>
+                <input name="username" id="username" type="text" class="form-control" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Choose a username" minlength="2" maxlength="80" required aria-describedby="username-feedback" />
+                <div class="invalid-feedback" id="username-feedback">Please choose a username.</div>
             </div>
-
             <div class="mb-3">
-                <label for="email" class="form-label">Email</label>
-                <input
-                    name="email"
-                    id="email"
-                    type="email"
-                    class="form-control"
-                    required
-                />
+                <label for="email" class="form-label">Email address</label>
+                <input name="email" id="email" type="email" class="form-control" autocomplete="email" autocapitalize="none" spellcheck="false" inputmode="email" placeholder="you@example.com" required aria-describedby="email-feedback" />
+                <div class="invalid-feedback" id="email-feedback">Please enter a valid email address.</div>
             </div>
-
             <div class="mb-3">
                 <label for="password" class="form-label">Password</label>
-                <input
-                    name="password"
-                    id="password"
-                    type="password"
-                    class="form-control"
-                    required
-                />
+                <div class="account-password-field">
+                    <input name="password" id="password" type="password" class="form-control" autocomplete="new-password" placeholder="At least 8 characters" minlength="8" maxlength="128" required aria-describedby="password-feedback" />
+                    <button class="password-visibility" type="button" aria-controls="password confirm-password" aria-pressed="false">Show</button>
+                    <div class="invalid-feedback" id="password-feedback">Enter a password between 8 and 128 characters.</div>
+                </div>
             </div>
-
-            <button class="btn btn-success">SignUp</button>
+            <div class="mb-4">
+                <label for="confirm-password" class="form-label">Confirm password</label>
+                <input id="confirm-password" name="confirmPassword" type="password" class="form-control" autocomplete="new-password" placeholder="Enter your password again" required aria-describedby="confirm-feedback" />
+                <div class="invalid-feedback" id="confirm-feedback">Please enter the same password in both fields.</div>
+            </div>
+            <button class="btn add-btn account-submit" type="submit">Create account</button>
         </form>
+        <p class="account-login">Already have an account? <a href="/login">Log in</a></p>
     </div>
-</div>
+</section>
+<script src="/js/signup.js" defer></script>

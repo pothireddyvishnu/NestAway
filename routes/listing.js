@@ -24,6 +24,8 @@ router
         wrapAsync(listingController.createListing)
     );
 
+router.get("/suggestions", wrapAsync(listingController.suggest));
+
 // New Route
 router.get("/new", isLoggedIn, listingController.renderNewForm);
 
@@ -34,17 +36,17 @@ router
     // Update Route
     .put(
         isLoggedIn,
-        isOwner,
+        isValidObjectId(),
+        wrapAsync(isOwner),
         upload.single("listing[image]"),
         validateListing,
-        isValidObjectId(),
         wrapAsync(listingController.updateListing)
     )
     // Delete Route
     .delete(
         isLoggedIn,
-        isOwner,
         isValidObjectId(),
+        wrapAsync(isOwner),
         wrapAsync(listingController.destroyListing)
     );
 
@@ -52,8 +54,8 @@ router
 router.get(
     "/:id/edit",
     isLoggedIn,
-    isOwner,
     isValidObjectId(),
+    wrapAsync(isOwner),
     wrapAsync(listingController.renderEditForm)
 );
 

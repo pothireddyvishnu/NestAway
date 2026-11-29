@@ -1,0 +1,93 @@
+/* Create account. */
+.account-page { display: grid; grid-template-columns: 1fr 1fr; max-width: 1080px; margin: 24px auto; border: 1px solid var(--line); border-radius: 28px; overflow: hidden; box-shadow: 0 12px 48px rgba(36,53,47,.05); }
+.account-intro { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; padding: 44px; background: #edf4ef; }
+.account-home { display: inline-flex; align-items: center; gap: 10px; font-size: 1.4rem; font-weight: 800; text-decoration: none; letter-spacing: -.04em; }
+.account-intro h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.2; margin-bottom: 18px; }
+.account-intro > div > p:last-child { color: #586c5f; line-height: 1.8; margin: 0; }
+.account-benefits { display: grid; gap: 24px; padding: 0; margin: 0; list-style: none; }
+.account-benefits li { display: flex; align-items: flex-start; gap: 14px; font-size: .9375rem; font-weight: 600; }
+.account-benefits i { color: var(--accent-dark); width: 22px; margin-top: 4px; text-align: center; }
+.account-benefits small { display: block; font-size: .875rem; line-height: 1.6; font-weight: 400; color: #586c5f; margin-top: 4px; }
+.account-form-panel { min-width: 0; padding: 44px; }
+.account-form-panel h1 { font-size: 2rem; line-height: 1.25; margin-bottom: 10px; }
+.account-subtitle { color: var(--muted); font-size: .9375rem; line-height: 1.7; margin-bottom: 28px; }
+.account-submit { width: 100%; min-height: 48px; }
+.account-login { margin: 24px 0 0; text-align: center; font-size: .875rem; color: var(--muted); }
+.account-login a { color: var(--accent-dark); font-weight: 700; text-underline-offset: 3px; }
+.account-password-field { position: relative; }
+.account-password-field .form-control { padding-right: 74px; }
+.account-password-field .form-control:valid, .account-password-field .form-control:invalid { background-position: right 64px center; }
+.password-visibility { position: absolute; top: 2px; right: 4px; min-height: 44px; min-width: 56px; border: 0; border-radius: 8px; background: transparent; color: var(--accent-dark); font-size: .875rem; font-weight: 600; }
+.password-visibility:hover { background: var(--soft); }
+.account-mobile-mark { display: none; }
+@media (max-width: 767.98px) {
+    .account-page {
+        display: block;
+        max-width: 480px;
+        margin: 8px auto 16px;
+        border-radius: 20px;
+        border-top: 3px solid var(--accent);
+        overflow: visible;
+        box-shadow: 0 6px 24px rgba(36, 53, 47, .04);
+    }
+    .account-intro { display: none; }
+    .account-form-panel { padding: 24px 20px; }
+    .account-mobile-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 14px;
+        background: #fcece8;
+        margin-bottom: 18px;
+    }
+    .account-mobile-mark i { font-size: 1.65rem; }
+    .account-form-panel > .eyebrow {
+        font-size: .75rem;
+        letter-spacing: .08em;
+        margin-bottom: 8px;
+    }
+    .account-form-panel h1 {
+        font-size: clamp(1.55rem, 6.5vw, 1.9rem);
+        line-height: 1.25;
+        margin-bottom: 10px;
+    }
+    .account-subtitle { font-size: .9375rem; margin-bottom: 24px; }
+    .account-form .form-label { margin-bottom: 7px; font-size: .875rem; }
+    .account-form .form-control {
+        min-height: 48px;
+        padding: 12px;
+        border-radius: 10px;
+        font-size: 1rem;
+        background-color: #fafcfb;
+    }
+    .account-form .account-password-field .form-control { padding-right: 74px; }
+    .account-form .password-visibility { top: 2px; right: 4px; min-height: 44px; }
+    .account-form .invalid-feedback { line-height: 1.5; }
+    .account-form .account-submit { min-height: 50px; font-size: 1rem; }
+    .account-login {
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        line-height: 1.8;
+    }
+    .account-login a { display: inline-flex; align-items: center; min-height: 44px; margin-left: 4px; }
+}
+@media (max-width: 359.98px) {
+    .account-form-panel { padding: 20px 14px; }
+    .account-form-panel h1 { font-size: 1.5rem; }
+}
+
+.login-page .account-form-panel {
+    align-self: center;
+    padding-block: 56px;
+}
+.login-page .account-intro {
+    min-height: 540px;
+}
+@media (max-width: 767.98px) {
+    .login-page .account-form-panel {
+        padding-block: 28px;
+    }
+}

@@ -16,6 +16,7 @@ const flash = require("connect-flash");
 const passport = require("passport");
 const localStrategy = require("passport-local");
 const User = require("./models/user.js");
+const { requireSameOrigin } = require("./middleware.js");
 
 const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
@@ -26,10 +27,10 @@ const dbUrl = process.env.ATLASDB_URL;
 
 main()
     .then(() => {
-        console.log("connted to DB");
+        console.info("[database] Connected to MongoDB.");
     })
     .catch((err) => {
-        console.log(err);
+        console.error("[database] MongoDB connection failed:", err.message);
     });
 
 async function main() {
@@ -38,6 +39,8 @@ async function main() {
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
+if (process.env.TRUST_PROXY === "1") app.set("trust proxy", 1);
+app.use(requireSameOrigin);
 app.use(express.urlencoded({ extended: true }));
 app.use(methodOverride("_method"));
 app.engine("ejs", ejsMate);
@@ -57,19 +60,15 @@ const sessionOptions = {
     resave: false,
     saveUninitialized: true,
     cookie: {
-        expire: Date.now() + 7 * 24 * 60 * 60 * 1000,
         maxAge: 7 * 24 * 60 * 60 * 1000,
         httpOnly: true,
+        sameSite: "lax",
+        secure: "auto",
     },
 };
 
-store.on("error", () => {
-    console.log("ERROR in MONGO SESSION STORE", err);
-});
-
-// // Basic Route
-app.get("/", (req, res) => {
-    res.redirect("/listings");
+store.on("error", (err) => {
+    console.error("[session] MongoDB session store error:", err.message);
 });
 
 app.use(session(sessionOptions));
@@ -86,6 +85,7 @@ app.use((req, res, next) => {
     res.locals.success = req.flash("success");
     res.locals.error = req.flash("error");
     res.locals.currUser = req.user;
+    res.locals.currentPath = req.path;
     next();
 });
 
@@ -98,6 +98,10 @@ app.use((req, res, next) => {
 //     let registeredUser = await User.register(fakeUser, "helloworld");
 //     res.send(registeredUser);
 // });
+
+app.get("/", (req, res) => {
+    res.render("home.ejs");
+});
 
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
@@ -114,7 +118,7 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(8080, () => {
-    console.log("Server is Listening to Port 8080");
+    console.info("[server] NestAway is listening at http://localhost:8080");
 });
 
 // app.get('/testListing', async (req, res) => {
@@ -126,6 +130,5 @@ app.listen(8080, () => {
 //         country: 'India',
 //     })
 //     await sampleListing.save();
-//     console.log('Sample was saved');
 //     res.send('Successfully Saved')
 // })

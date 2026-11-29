@@ -1,7 +1,8 @@
 <% if(success && success.length){ %>
 <div
     class="alert alert-success alert-dismissible fade show col-6 offset-3"
-    role="alert"
+    data-auto-dismiss="5000"
+    role="status"
 >
     <%= success %>
     <button

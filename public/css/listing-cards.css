@@ -1,0 +1,186 @@
+/* Highlight the card itself so its white background cannot hide the effect. */
+@media (hover: hover) and (pointer: fine) {
+    .listing-card.popup-card {
+        border-radius: var(--radius);
+        transition: background-color .2s ease, box-shadow .2s ease;
+    }
+
+    .listing-card.popup-card:hover,
+    .listing-card.popup-card:focus-within {
+        background-color: #edf3ef;
+        box-shadow: 0 0 0 10px #edf3ef, 0 8px 24px 10px rgba(36, 53, 47, .08);
+        transform: none;
+    }
+}
+
+/* Shared card content keeps titles, locations and prices in a clear order. */
+.listing-card-title {
+    font-size: 1rem;
+    line-height: 1.5;
+    letter-spacing: -.02em;
+    margin: 0 0 4px;
+}
+.listing-summary .listing-location {
+    margin: 0 0 10px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+.listing-price-row {
+    margin: 0;
+    line-height: 1.6;
+}
+.listing-price {
+    font-weight: 700;
+}
+.listing-summary .tax-info {
+    margin-top: 4px;
+}
+@media (max-width: 767.98px) {
+    .listing-grid {
+        --bs-gutter-x: 0;
+        row-gap: 20px;
+    }
+    .listing-grid > .col {
+        margin-bottom: 0 !important;
+    }
+    .listing-grid .listing-card {
+        margin-bottom: 0;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        overflow: hidden;
+        background: white;
+        box-shadow: 0 4px 14px rgba(36, 53, 47, .05);
+        transform: none;
+    }
+    .listing-grid .listing-card .listing-link {
+        border-radius: 0;
+    }
+    .listing-grid .listing-card .card-img-top {
+        display: block;
+        height: auto;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 0;
+        transform: none;
+    }
+    .listing-grid .listing-card .card-body {
+        padding: 16px;
+    }
+    .listing-grid .listing-card-title {
+        font-size: 1rem;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+    }
+    .listing-grid .listing-location {
+        font-size: .875rem;
+    }
+    .listing-grid .listing-price-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 6px;
+    }
+    .listing-grid .listing-price {
+        font-size: 1.0625rem;
+    }
+    .listing-grid .booking-action .btn {
+        min-height: 44px;
+    }
+}
+
+/* Match the desktop and tablet cards to the mobile card design. */
+@media (min-width: 768px) {
+    .listing-grid {
+        --bs-gutter-x: 1.5rem;
+        row-gap: 24px;
+    }
+
+    .listing-grid > .col {
+        margin-bottom: 0 !important;
+    }
+
+    .listing-grid .listing-card {
+        margin-bottom: 0;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        overflow: hidden;
+        background: white;
+        box-shadow: 0 4px 14px rgba(36, 53, 47, .05);
+    }
+
+    .listing-grid .listing-card .listing-link {
+        border-radius: 0;
+    }
+
+    .listing-grid .listing-card .card-img-top {
+        display: block;
+        height: auto;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
+        border-radius: 0;
+    }
+
+    .listing-grid .listing-card .card-body {
+        padding: 20px;
+    }
+
+    .listing-grid .listing-price-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 6px;
+    }
+
+    .listing-grid .listing-price {
+        font-size: 1.0625rem;
+    }
+}
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+    .listing-grid .listing-card:hover,
+    .listing-grid .listing-card:focus-within {
+        background-color: #edf3ef;
+        border-color: #cedcd2;
+        box-shadow: 0 8px 24px rgba(36, 53, 47, .12);
+    }
+}
+
+/* Compact two-column cards on phones. */
+@media (max-width: 767.98px) {
+    .listing-grid {
+        --bs-gutter-x: 12px;
+        row-gap: 16px;
+    }
+    .listing-grid > .col {
+        width: 50%;
+        min-width: 0;
+    }
+    .listing-grid .listing-card {
+        border-radius: 14px;
+    }
+    .listing-grid .listing-card .card-img-top {
+        aspect-ratio: 1 / 1;
+    }
+    .listing-grid .listing-card .card-body {
+        padding: 12px 10px;
+    }
+    .listing-grid .listing-card-title {
+        font-size: .875rem;
+        line-height: 1.5;
+    }
+    .listing-grid .listing-location {
+        font-size: .875rem;
+        margin-bottom: 8px;
+    }
+    .listing-grid .listing-price {
+        font-size: 1rem;
+        overflow-wrap: anywhere;
+    }
+    .listing-grid .price-period {
+        font-size: .875rem;
+    }
+    .listing-grid .booking-action .btn {
+        padding: 10px 6px;
+        font-size: .875rem;
+    }
+}

@@ -2,7 +2,7 @@ const express = require("express");
 const router = express.Router();
 const wrapAsync = require("../utils/wrapAsync.js");
 const passport = require("passport");
-const { saveRedirectUrl, isLoggedIn } = require("../middleware.js");
+const { saveRedirectUrl, isLoggedIn, isValidObjectId } = require("../middleware.js");
 
 const userController = require("../controllers/users.js");
 
@@ -25,12 +25,15 @@ router
         userController.login
     );
 
-router.get("/logout", userController.logout);
+router.get("/account", isLoggedIn, wrapAsync(userController.viewAccount));
+
+router.post("/logout", isLoggedIn, userController.logout);
 
 // Booking a listing
 router.post(
     "/book/:listingId",
     isLoggedIn,
+    isValidObjectId("listingId"),
     wrapAsync(userController.bookListing)
 );
 // Viewing cart
@@ -39,6 +42,7 @@ router.get("/cart", isLoggedIn, wrapAsync(userController.viewCart));
 router.post(
     "/cart/cancel/:listingId",
     isLoggedIn,
+    isValidObjectId("listingId"),
     wrapAsync(userController.cancelBooking)
 );
 

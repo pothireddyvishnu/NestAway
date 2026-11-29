@@ -1,170 +1,117 @@
 <% layout('/layouts/boilerplate') %>
+<% block('pageStyles').append('<link rel="stylesheet" href="/css/listing-detail.css">') %>
+<%
+    const isOwner = currUser && listing.owner?._id.equals(currUser._id);
+    const isBooked = currUser && currUser.bookings && currUser.bookings.some(id => id.toString() === listing._id.toString());
+    const reviewCount = listing.reviews.length;
+    const averageRating = reviewCount ? (listing.reviews.reduce((sum, review) => sum + Number(review.rating), 0) / reviewCount).toFixed(1) : null;
+%>
 <script>
-    const mapToken = "<%= process.env.MAP_TOKEN %>";
-    const listing = <%- JSON.stringify(listing) %>;
+    const mapToken = <%- JSON.stringify(process.env.MAP_TOKEN || '').replace(/</g, '\\u003c') %>;
+    const mapListing = <%- JSON.stringify({ coordinates: listing.geometry?.coordinates, precise: listing.preciseMapPin, location: [listing.location, listing.country].filter(Boolean).join(", ") }).replace(/</g, '\\u003c') %>;
 </script>
-<div class="row mt-3">
-    <div class="col-8 offset-3">
-        <h3><%= listing.title %></h3>
-    </div>
-    <div class="card col-6 offset-3 show-card listing-card">
-        <img
-            src="<%= listing.image.url %>"
-            class="card-img-top show-img"
-            alt="Listing_Image"
-        />
-        <div class="card-body">
-            <p class="card-text">
-                Owned by: <i><%= listing.owner.username %></i>
-            </p>
-            <p class="card-text"><%= listing.description %></p>
-            <p class="card-text">
-                &#8377; <%= listing.price.toLocaleString('en-IN') %>
-            </p>
-            <p class="card-text"><%= listing.location %></p>
-            <p class="card-text"><%= listing.country %></p>
-            <% if(currUser && !listing.owner._id.equals(currUser._id)) { %>
-                <% if(currUser.bookings && currUser.bookings.map(id => id.toString()).includes(listing._id.toString())) { %>
-                    <form method="POST" action="/cart/cancel/<%= listing._id %>">
-                        <button class="btn btn-danger">Cancel Booking</button>
-                    </form>
-                <% } else { %>
-                    <form method="POST" action="/book/<%= listing._id %>">
-                        <button class="btn btn-success">Book</button>
-                    </form>
-                <% } %>
-            <% } %>
+<article class="stay-detail">
+    <a class="stay-back" href="/listings"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Explore stays</a>
+    <header class="stay-header">
+        <% if (listing.category) { %><span class="stay-category"><%= listing.category %></span><% } %>
+        <h1><%= listing.title %></h1>
+        <div class="stay-meta">
+            <span><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= listing.location %>, <%= listing.country %></span>
+            <a href="#stay-reviews"><i class="fa-solid fa-star" aria-hidden="true"></i> <% if (reviewCount) { %><%= averageRating %> · <%= reviewCount %> <%= reviewCount === 1 ? 'review' : 'reviews' %><% } else { %>New stay<% } %></a>
         </div>
-    </div>
-    <br />
-
-    <% if(currUser && listing.owner._id.equals(currUser._id)) {%>
-    <div class="btns">
-        <a
-            href="/listings/<%= listing._id %>/edit"
-            class="btn btn-dark col-1 offset-3 edit-btn"
-            >Edit</a
-        >
-
-        <form
-            method="POST"
-            action="/listings/<%= listing._id %>?_method=DELETE"
-        >
-            <button class="btn btn-dark offset-5">Delete</button>
-        </form>
-    </div>
+    </header>
+    <nav class="stay-quick-links" aria-label="Stay sections">
+        <a href="#stay-about">About</a><a href="#stay-booking">Booking</a><a href="#stay-reviews">Reviews</a><a href="#stay-location">Location</a>
+    </nav>
+    <div class="stay-photo"><img src="<%= listing.image.url %>" alt="<%= listing.title %>" fetchpriority="high" /></div>
+    <% if (listing.image.credit?.source) { %>
+        <p class="stay-muted mt-2 mb-0">
+            <a href="<%= listing.image.credit.source %>" target="_blank" rel="noopener noreferrer">Photo: <%= listing.image.credit.title || "Source" %></a><% if (listing.image.credit.author) { %> · <%= listing.image.credit.author %><% } %>
+            <% if (listing.image.credit.licenseUrl) { %> · <a href="<%= listing.image.credit.licenseUrl %>" target="_blank" rel="noopener noreferrer"><%= listing.image.credit.license %></a><% } else { %> · <%= listing.image.credit.license %><% } %>
+            <% if (listing.demo) { %> · Displayed at a smaller size<% } %>
+        </p>
     <% } %>
-
-    <div class="col-8 offset-3 mb-3">
-        <% if(currUser) { %>
-        <hr />
-        <h4>Leave a Review</h4>
-        <form
-            action="/listings/<%= listing._id %>/reviews"
-            method="POST"
-            novalidate
-            class="needs-validation"
-        >
-            <div class="mb-3 mt-3">
-                <label for="rating" class="form-label">Rating</label>
-                <fieldset class="starability-slot">
-                    <input
-                        type="radio"
-                        id="no-rate"
-                        class="input-no-rate"
-                        name="review[rating]"
-                        value="1"
-                        checked
-                        aria-label="No rating."
-                    />
-                    <input
-                        type="radio"
-                        id="first-rate1"
-                        name="review[rating]"
-                        value="1"
-                    />
-                    <label for="first-rate1" title="Terrible">1 star</label>
-                    <input
-                        type="radio"
-                        id="first-rate2"
-                        name="review[rating]"
-                        value="2"
-                    />
-                    <label for="first-rate2" title="Not good">2 stars</label>
-                    <input
-                        type="radio"
-                        id="first-rate3"
-                        name="review[rating]"
-                        value="3"
-                    />
-                    <label for="first-rate3" title="Average">3 stars</label>
-                    <input
-                        type="radio"
-                        id="first-rate4"
-                        name="review[rating]"
-                        value="4"
-                    />
-                    <label for="first-rate4" title="Very good">4 stars</label>
-                    <input
-                        type="radio"
-                        id="first-rate5"
-                        name="review[rating]"
-                        value="5"
-                    />
-                    <label for="first-rate5" title="Amazing">5 stars</label>
-                </fieldset>
-            </div>
-            <div class="mb-3 mt-3">
-                <label for="comment" class="form-label">Comments</label>
-                <textarea
-                    name="review[comment]"
-                    id="comment"
-                    cols="30"
-                    rows="5"
-                    class="form-control"
-                    required
-                ></textarea>
-                <div class="invalid-feedback">
-                    Please add some comments for some reviews.
-                </div>
-            </div>
-            <button class="btn btn-outline-dark">Submit</button>
-        </form>
-        <% } %>
-
-        <hr />
-
-        <% if(listing.reviews.length > 0) { %>
-        <div class="row">
-            <p><b>All Reviews</b></p>
-            <% for(review of listing.reviews) {%>
-            <div class="card col-5 ms-3 mb-3">
-                <div class="card-body">
-                    <h5 class="card-title">@<%= review.author.username %></h5>
-                    <p
-                        class="starability-result card-text"
-                        data-rating="<%= review.rating %>"
-                    ></p>
-                    <p class="card-text"><%=review.comment %></p>
-                </div>
-                <% if(currUser&& review.author._id.equals(currUser._id) ) { %>
-                <form
-                    action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
-                    method="POST"
-                    class="mb-3"
-                >
-                    <button class="btn btn-sm btn-dark">Delete</button>
-                </form>
+    <div class="stay-layout">
+        <div class="stay-content">
+            <section class="stay-host" aria-label="Your host">
+                <span class="host-avatar" aria-hidden="true"><%= (listing.owner?.username || 'Host').charAt(0).toUpperCase() %></span>
+                <div><p class="stay-kicker">YOUR HOST</p><h2><%= listing.owner?.username || 'Host unavailable' %></h2></div>
+            </section>
+            <section class="stay-section" id="stay-about">
+                <h2>About this stay</h2>
+                <p class="stay-description"><%= listing.description %></p>
+            </section>
+            <section class="stay-section" id="stay-reviews">
+                <div class="stay-section-heading"><h2>Guest reviews</h2><span><%= reviewCount %> <%= reviewCount === 1 ? 'review' : 'reviews' %></span></div>
+                <% if (!reviewCount) { %><p class="stay-muted">No reviews yet. Be the first to share your experience.</p><% } %>
+                <div class="stay-review-grid">
+                <% for (const review of listing.reviews) { %>
+                    <article class="stay-review">
+                        <div class="stay-review-heading"><h3>@<%= review.author?.username || 'Former guest' %></h3><span><i class="fa-solid fa-star" aria-hidden="true"></i> <%= review.rating %> / 5</span></div>
+                        <p><%= review.comment %></p>
+                        <% if (currUser && review.author?._id.equals(currUser._id)) { %>
+                        <form data-confirm="Delete this review?" action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE" method="POST"><button class="btn btn-sm btn-outline-danger">Delete review</button></form>
+                        <% } %>
+                    </article>
                 <% } %>
-            </div>
-            <% } %>
+                </div>
+                <% if (currUser) { %>
+                <form class="needs-validation stay-review-form" action="/listings/<%= listing._id %>/reviews" method="POST" novalidate>
+                    <h3>Share your experience</h3>
+                    <fieldset class="stay-rating-group"><legend class="form-label">Your rating</legend>
+                        <div class="stay-rating-options">
+                        <% for (let value = 1; value <= 5; value++) { %>
+                            <div>
+                                <input type="radio" name="review[rating]" id="stay-rating-<%= value %>" value="<%= value %>" <%= value === 1 ? 'checked' : '' %> />
+                                <label for="stay-rating-<%= value %>"><span><%= value %></span><i class="fa-solid fa-star" aria-hidden="true"></i><span class="visually-hidden"><%= value === 1 ? ' star' : ' stars' %></span></label>
+                            </div>
+                        <% } %>
+                        </div>
+                    </fieldset>
+                    <div class="mb-3"><label for="comment" class="form-label">Your review</label><textarea name="review[comment]" id="comment" rows="4" class="form-control" placeholder="What made your stay memorable?" required></textarea><div class="invalid-feedback">Please write a review.</div></div>
+                    <button class="btn add-btn">Submit review</button>
+                </form>
+                <% } else { %><p class="stay-login-note"><a href="/login">Log in</a> to share your experience.</p><% } %>
+            </section>
+            <section class="stay-section stay-map-section" id="stay-location">
+                <h2>Where you'll be</h2>
+                <% const locationName = [listing.location, listing.country].filter(Boolean).join(", ");
+                   const pin = listing.geometry?.coordinates;
+                   const validPin = pin?.length === 2 && pin.every(Number.isFinite)
+                       && Math.abs(pin[0]) <= 180 && Math.abs(pin[1]) <= 90;
+                   const exactDestination = listing.preciseMapPin && validPin;
+                   const destination = exactDestination ? pin[1] + ',' + pin[0] : locationName; %>
+                <div class="stay-location-bar">
+                    <p class="stay-muted"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= locationName %></p>
+                    <% if (destination) { %>
+                        <a class="btn btn-outline-dark stay-directions" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&amp;destination=<%= encodeURIComponent(destination) %>&amp;dir_action=navigate">
+                            <i class="fa-solid fa-diamond-turn-right" aria-hidden="true"></i> <%= exactDestination ? 'Navigate me' : 'Directions to ' + (listing.location || listing.country) %>
+                        </a>
+                    <% } %>
+                </div>
+                <div class="stay-map-frame">
+                    <div id="map" aria-label="Map of the listing area" hidden></div>
+                    <p id="stay-map-status" class="stay-map-status" role="status">Interactive map unavailable.</p>
+                </div>
+            </section>
         </div>
-        <% } %>
+        <aside id="stay-booking" class="stay-booking" aria-label="Booking details">
+            <p class="stay-kicker"><%= isOwner ? 'YOUR LISTING' : 'YOUR NEXT ESCAPE' %></p>
+            <p class="stay-booking-price"><strong>&#8377;<%= listing.price.toLocaleString('en-IN', { maximumFractionDigits: 2 }) %></strong> <span>/ night</span></p>
+            <div class="stay-booking-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span><%= listing.location %><br /><small><%= listing.country %></small></span></div>
+            <% if (isOwner) { %>
+                <a href="/listings/<%= listing._id %>/edit" class="btn edit-btn">Edit listing</a>
+                <form data-confirm="Delete “<%= listing.title %>” and its reviews?" method="POST" action="/listings/<%= listing._id %>?_method=DELETE"><button class="btn btn-outline-danger">Delete listing</button></form>
+            <% } else if (currUser && isBooked) { %>
+                <p class="stay-booked"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> This stay is in your bookings.</p>
+                <a href="/cart" class="btn btn-outline-dark">View your bookings</a>
+                <form data-confirm="Cancel this booking?" method="POST" action="/cart/cancel/<%= listing._id %>"><button class="btn btn-danger">Cancel booking</button></form>
+            <% } else if (currUser) { %>
+                <form method="POST" action="/book/<%= listing._id %>"><button class="btn add-btn">Book this stay</button></form>
+            <% } else { %>
+                <a href="/login" class="btn add-btn">Log in to book</a>
+            <% } %>
+        </aside>
     </div>
-    <div class="col-6 offset-3 mb-3">
-        <h3>Where you'll be</h3>
-        <div id="map"></div>
-    </div>
-</div>
-
+</article>
 <script src="/js/map.js"></script>

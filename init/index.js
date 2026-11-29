@@ -6,10 +6,10 @@ const MONGO_URL = "mongodb://127.0.0.1:27017/nestaway";
 
 main()
     .then(() => {
-        console.log("connted to DB");
+        console.info("[database] Connected to MongoDB.");
     })
     .catch((err) => {
-        console.log(err);
+        console.error("[database] MongoDB connection failed:", err.message);
     });
 
 async function main() {
@@ -23,7 +23,7 @@ const initDB = async () => {
         owner: "687a58f1d7d116b5c4f49a7e",
     }));
     await Listing.insertMany(initData.data);
-    console.log("Data was Initialized");
+    console.info("[seed] Listing data initialized.");
 };
 
 initDB();

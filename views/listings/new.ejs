@@ -1,128 +1,80 @@
 <% layout('/layouts/boilerplate') %>
+<% block('pageStyles').append('<link rel="stylesheet" href="/css/host.css">') %>
 
-<div class="row mt-3">
-    <div class="col-8 offset-2">
-        <br /><br />
-        <h3>Create a New Listings</h3>
-        <form
-            method="POST"
-            action="/listings"
-            novalidate
-            class="needs-validation"
-            enctype="multipart/form-data"
-        >
-            <div class="mb-3">
-                <label for="title" class="form-label">Title</label>
-                <input
-                    name="listing[title]"
-                    placeholder="Add a Catchy Title"
-                    type="text"
-                    class="form-control"
-                    required
-                />
+<section class="host-page form-panel" aria-labelledby="host-title">
+    <header class="host-header">
+        <a href="/listings"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i> Back to listings</a>
+        <h1 id="host-title">NestAway your home</h1>
+        <p>Add the details guests need to decide if your place is right for them.</p>
+    </header>
 
-                <div class="valid-feedback">Title looks Good!</div>
-            </div>
-
-            <div class="mb-3">
-                <label for="description" class="form-label">Description</label>
-                <textarea
-                    name="listing[description]"
-                    placeholder="Enter Description"
-                    class="form-control"
-                    required
-                ></textarea>
-
-                <div class="invalid-feedback">
-                    Please enter a short Description!
+    <form class="needs-validation host-form" method="POST" action="/listings" enctype="multipart/form-data" novalidate>
+        <fieldset class="host-step">
+            <legend><i class="fa-solid fa-house" aria-hidden="true"></i> About your stay</legend>
+            <div class="host-step-body host-fields">
+                <div>
+                    <label class="form-label" for="title">Listing title</label>
+                    <input class="form-control" id="title" name="listing[title]" placeholder="e.g. Hillside cottage in Manali" required />
+                    <div class="invalid-feedback">Enter a title for your listing.</div>
+                </div>
+                <div>
+                    <label class="form-label" for="category">Category</label>
+                    <select class="form-select" id="category" name="listing[category]" required>
+                        <option value="">Choose a category</option>
+                        <% for (const category of ['Rooms', 'Iconic Cities', 'Mountains', 'Castles', 'Amazing Pools', 'Camping', 'Farms', 'Arctic', 'Domes', 'Boats']) { %>
+                            <option value="<%= category %>"><%= category %></option>
+                        <% } %>
+                    </select>
+                    <div class="invalid-feedback">Choose a category.</div>
+                </div>
+                <div class="host-full">
+                    <label class="form-label" for="description">Description</label>
+                    <textarea class="form-control" id="description" name="listing[description]" rows="4" placeholder="Describe the space and what guests can expect." required></textarea>
+                    <div class="invalid-feedback">Add a description of your stay.</div>
                 </div>
             </div>
+        </fieldset>
 
-            <div class="mb-3">
-                <label for="image" class="form-label"
-                    >Upload Listing Image</label
-                >
-                <input
-                    name="listing[image]"
-                    type="file"
-                    class="form-control"
-                    required
-                />
-
-                <div class="invalid-feedback">Please upload an Image!</div>
-            </div>
-
-            <div class="mb-3">
-                <label for="category" class="form-label">Category</label>
-                <select
-                    name="listing[category]"
-                    id="category"
-                    class="form-select"
-                    required
-                >
-                    <option value="" required>Select a Category</option>
-                    <option value="Rooms">Rooms</option>
-                    <option value="Iconic Cities">Iconic Cities</option>
-                    <option value="Mountains">Mountains</option>
-                    <option value="Castles">Castles</option>
-                    <option value="Amazing Pools">Amazing Pools</option>
-                    <option value="Camping">Camping</option>
-                    <option value="Farms">Farms</option>
-                    <option value="Arctic">Arctic</option>
-                    <option value="Domes">Domes</option>
-                    <option value="Boats">Boats</option>
-                </select>
-
-                <div class="invalid-feedback">Please select an Category!</div>
-            </div>
-
-            <div class="row">
-                <div class="mb-3 col-md-4">
-                    <label for="price" class="form-label">Price</label>
-                    <input
-                        name="listing[price]"
-                        placeholder="Enter Price"
-                        class="form-control"
-                        required
-                    />
-
-                    <div class="invalid-feedback">Price should be Valid!</div>
+        <fieldset class="host-step">
+            <legend><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Location and price</legend>
+            <div class="host-step-body host-fields">
+                <div>
+                    <label class="form-label" for="location">City or area</label>
+                    <input class="form-control" id="location" name="listing[location]" placeholder="e.g. Manali, Himachal Pradesh" required />
+                    <div class="invalid-feedback">Enter a city or area.</div>
                 </div>
-
-                <div class="mb-3 col-md-8">
-                    <label for="country" class="form-label">Country</label>
-                    <input
-                        name="listing[country]"
-                        placeholder="Enter country"
-                        type="text"
-                        class="form-control"
-                        required
-                    />
+                <div>
+                    <label class="form-label" for="country">Country</label>
+                    <input class="form-control" id="country" name="listing[country]" placeholder="e.g. India" required />
+                    <div class="invalid-feedback">Enter a country.</div>
                 </div>
-
-                <div class="invalid-feedback">
-                    Country name should be Valid!
+                <div>
+                    <label class="form-label" for="price">Nightly price (₹)</label>
+                    <input class="form-control" id="price" name="listing[price]" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 2400" required />
+                    <div class="invalid-feedback">Enter a nightly price of ₹0 or more.</div>
                 </div>
             </div>
+        </fieldset>
+
+        <fieldset class="host-step">
+            <legend><i class="fa-solid fa-camera" aria-hidden="true"></i> Cover photo</legend>
+            <div class="host-step-body host-upload">
+                <label class="form-label" for="image">Upload a photo</label>
+                <p id="photo-help">Choose a well-lit photo that shows guests what the space looks like.</p>
+                <input class="form-control" id="image" name="listing[image]" type="file" accept="image/*" aria-describedby="photo-help" required />
+                <div class="invalid-feedback">Choose an image for your listing.</div>
+            </div>
+        </fieldset>
 
             <div class="mb-3">
-                <label for="location" class="form-label">Location</label>
-                <input
-                    name="listing[location]"
-                    placeholder="Enter Title"
-                    type="text"
-                    class="form-control"
-                    required
-                />
-
-                <div class="invalid-feedback">Location should be Valid!</div>
+                <label class="form-label" for="map-pin">Exact map pin (optional)</label>
+                <input class="form-control" id="map-pin" name="listing[mapPin]" placeholder="e.g. 19.0760, 72.8777" aria-describedby="map-pin-help" />
+                <small id="map-pin-help" class="form-text">Paste the stay’s latitude and longitude from your map app. This pin will be visible to guests.</small>
             </div>
 
-            <br /><br />
-
-            <button class="btn btn-dark add-btn">Add</button>
-
-            <br /><br />
-        </form>
-    </div>
-</div>
+        <div class="host-actions">
+            <a class="btn btn-outline-dark" href="/listings">Cancel</a>
+            <button class="btn add-btn" type="submit">Publish listing</button>
+        </div>
+    </form>
+</section>

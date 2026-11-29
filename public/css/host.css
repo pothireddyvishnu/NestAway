@@ -1,0 +1,83 @@
+/* Create a listing */
+.host-page {
+    max-width: 760px;
+    margin: 24px auto;
+}
+.host-header {
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--line);
+}
+.host-header a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    font-size: .875rem;
+    text-underline-offset: 4px;
+}
+.host-header h1 {
+    font-size: clamp(1.75rem, 5vw, 2.6rem);
+    margin: 8px 0;
+}
+.host-header p, .host-upload p {
+    color: var(--muted);
+    margin: 0;
+}
+.host-form {
+    display: block;
+}
+.host-step {
+    min-width: 0;
+    margin: 0;
+}
+.host-step legend {
+    float: left;
+    margin-bottom: 16px;
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+.host-step legend i {
+    color: var(--accent-dark);
+    margin-right: 8px;
+}
+.host-step-body {
+    clear: both;
+}
+.host-step + .host-step, .host-actions {
+    border-top: 1px solid var(--line);
+    margin-top: 24px;
+    padding-top: 24px;
+}
+.host-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+.host-full {
+    grid-column: 1 / -1;
+}
+.host-upload p {
+    margin-bottom: 12px;
+    font-size: .875rem;
+}
+.host-upload input {
+    background-color: white;
+}
+.host-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+.host-actions .btn {
+    margin-top: 0;
+}
+@media (max-width: 575.98px) {
+    .host-fields {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .host-actions {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+}

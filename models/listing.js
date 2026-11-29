@@ -11,7 +11,15 @@ const listingSchema = new Schema({
     image: {
         url: String,
         filename: String,
+        credit: {
+            title: String,
+            author: String,
+            source: String,
+            license: String,
+            licenseUrl: String,
+        },
     },
+    demo: Boolean,
     price: Number,
     location: String,
     country: String,
@@ -25,6 +33,7 @@ const listingSchema = new Schema({
         type: Schema.Types.ObjectId,
         ref: "User",
     },
+    preciseMapPin: Boolean,
     geometry: {
         type: {
             type: String, // Don't do `{ location: { type: String } }`

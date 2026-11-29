@@ -1,0 +1,21 @@
+<% layout('/layouts/boilerplate') %>
+<% block('pageStyles').append('<link rel="stylesheet" href="/css/home.css">') %>
+<section class="home-welcome">
+    <div class="home-intro">
+        <p class="eyebrow">WELCOME TO NESTAWAY</p>
+        <h1>A new place.<br />A new <span>story.</span></h1>
+        <p>Find a place to slow down, explore somewhere new, or feel at home a little further away.</p>
+        <div class="home-actions">
+            <a class="btn add-btn" href="/listings">Explore stays</a>
+            <a class="btn btn-outline-dark" href="/listings/new">Host your home</a>
+        </div>
+    </div>
+    <div class="home-discover">
+        <i class="fa-regular fa-compass home-compass" aria-hidden="true"></i>
+        <h2>Where will you feel at home?</h2>
+        <p>Choose your kind of escape.</p>
+        <a href="/listings?category=Mountains"><i class="fa-solid fa-mountain" aria-hidden="true"></i><span>Mountain retreats<small>A little closer to nature.</small></span></a>
+        <a href="/listings?category=Iconic%20Cities"><i class="fa-solid fa-mountain-city" aria-hidden="true"></i><span>City escapes<small>Somewhere new to explore.</small></span></a>
+        <a href="/listings?category=Amazing%20Pools"><i class="fa-solid fa-person-swimming" aria-hidden="true"></i><span>Poolside stays<small>Make time to unwind.</small></span></a>
+    </div>
+</section>

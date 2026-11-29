@@ -1,32 +1,41 @@
 <% layout('/layouts/boilerplate') %>
+<% block('pageStyles').append('<link rel="stylesheet" href="/css/auth.css">') %>
 
-<div class="row mt-3">
-    <h1 class="col-6 offset-3">Login</h1>
-    <div class="col-6 offset-3">
-        <form action="/login" method="POST" class="needs-validation" novalidate>
+<section class="account-page login-page" aria-labelledby="login-heading">
+    <aside class="account-intro">
+        <div class="account-home"><i class="fa-regular fa-compass" aria-hidden="true"></i> NestAway.</div>
+        <div>
+            <p class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</p>
+            <h2>A familiar place.<br />A fresh adventure.</h2>
+            <p>Come back to your bookings, discover a new escape, and pick up where you left off.</p>
+        </div>
+        <ul class="account-benefits">
+            <li><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i><span>Your stays, all together<small>View and manage your booked listings.</small></span></li>
+            <li><i class="fa-regular fa-compass" aria-hidden="true"></i><span>Find your next destination<small>Explore a stay that feels like you.</small></span></li>
+        </ul>
+    </aside>
+    <div class="account-form-panel">
+        <span class="account-mobile-mark" aria-hidden="true"><i class="fa-regular fa-compass"></i></span>
+        <p class="eyebrow">MAKE YOURSELF AT HOME</p>
+        <h1 id="login-heading">Welcome back.</h1>
+        <p class="account-subtitle">Log in to continue your NestAway journey.</p>
+        <form action="/login" method="POST" class="needs-validation account-form" novalidate>
             <div class="mb-3">
                 <label for="username" class="form-label">Username</label>
-                <input
-                    name="username"
-                    id="username"
-                    type="text"
-                    class="form-control"
-                    required
-                />
+                <input name="username" id="username" type="text" class="form-control" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Enter your username" required aria-describedby="username-feedback" />
+                <div class="invalid-feedback" id="username-feedback">Please enter your username.</div>
             </div>
-
-            <div class="mb-3">
+            <div class="mb-4">
                 <label for="password" class="form-label">Password</label>
-                <input
-                    name="password"
-                    id="password"
-                    type="password"
-                    class="form-control"
-                    required
-                />
+                <div class="account-password-field">
+                    <input name="password" id="password" type="password" class="form-control" autocomplete="current-password" placeholder="Enter your password" required aria-describedby="password-feedback" />
+                    <button class="password-visibility" type="button" aria-controls="password" aria-pressed="false">Show</button>
+                    <div class="invalid-feedback" id="password-feedback">Please enter your password.</div>
+                </div>
             </div>
-
-            <button class="btn btn-success">Login</button>
+            <button class="btn add-btn account-submit" type="submit">Log in</button>
         </form>
+        <p class="account-login">New to NestAway? <a href="/signup">Create an account</a></p>
     </div>
-</div>
+</section>
+<script src="/js/login.js" defer></script>

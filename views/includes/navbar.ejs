@@ -1,47 +1,18 @@
-<style>
-    .search-btn {
-        background-color: #ff6f61;
-        color: #fff;
-        border-radius: 25px;
-        padding: 0 1rem 0 1rem;
-    }
-
-    .search-btn:hover {
-        background-color: #ff6f61;
-        color: #fff;
-    }
-
-    .search-btn i {
-        display: inline;
-        margin-right: 0.5rem;
-    }
-
-    .search-inp {
-        border-radius: 25px;
-        padding: 0.5rem 3rem 0.5rem 3rem;
-        font-size: 1rem;
-    }
-</style>
-
-<nav class="navbar navbar-expand-lg bg-body-light border-bottom sticky-top">
+<% const viewingStay = typeof currentPath !== 'undefined' && /^\/listings\/[^/]+(?:\/edit)?$/.test(currentPath) && currentPath !== '/listings/new'; %>
+<nav class="navbar navbar-expand-lg site-navbar border-bottom sticky-top">
     <div class="container-fluid">
-        <a class="navbar-brand" href="/listings"
-            ><i class="fa-regular fa-compass"></i
-        ></a>
+        <a class="navbar-brand" href="<%= viewingStay ? '/listings' : '/' %>"
+             aria-label="<%= viewingStay ? 'NestAway - back to listings' : 'NestAway home' %>"><i class="fa-regular fa-compass" aria-hidden="true"></i><span>NestAway<span class="brand-dot">.</span></span></a>
         <button
             class="navbar-toggler"
             type="button"
             data-bs-toggle="collapse"
             data-bs-target="#navbarNavAltMarkup"
+            aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation"
         >
-            <span class="navbar-toggler-icon"></span>
+            <span class="menu-toggle-lines" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
-        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
-            <div class="navbar-nav">
-                <a class="nav-link" href="/listings">Explore</a>
-            </div>
-
-            <div class="navbar-nav ms-auto">
+            <div class="navbar-search">
                 <form
                     class="d-flex"
                     role="search"
@@ -49,27 +20,51 @@
                     method="GET"
                 >
                     <input
-                        class="form-control me-2 search-inp"
+                        class="form-control search-inp"
                         type="search"
                         name="search"
+                        maxlength="120"
+                        autocomplete="off"
+                        role="combobox"
+                        aria-autocomplete="list"
+                        aria-expanded="false"
+                        aria-controls="search-suggestions"
                         placeholder="Search destinations"
+                        aria-label="Search destinations"
+                        value="<%= typeof search !== 'undefined' ? search || '' : '' %>"
                     />
                     <button class="btn search-btn" type="submit">
-                        <i class="fa-solid fa-magnifying-glass"></i>Search
+                        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Search</span>
                     </button>
                 </form>
+                <ul id="search-suggestions" role="listbox" aria-label="Search suggestions" hidden></ul>
+                <div id="mobileGstSlot" class="mobile-gst-slot"></div>
+            </div>
+        <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+            <p class="mobile-menu-title">Explore NestAway</p>
+            <div class="navbar-nav">
+                <a class="nav-link" href="/"><i class="fa-solid fa-house mobile-nav-icon" aria-hidden="true"></i> Home</a>
+                <a class="nav-link" href="/listings"><i class="fa-regular fa-compass mobile-nav-icon" aria-hidden="true"></i> Explore</a>
             </div>
 
+
+
             <div class="navbar-nav ms-auto">
-                <a class="nav-link" href="/listings/new">NestAway your home</a>
+                <a class="nav-link nav-host" href="/listings/new"><i class="fa-solid fa-house-chimney-user mobile-nav-icon" aria-hidden="true"></i><span class="host-label-full">NestAway your home</span><span class="host-label-short">Host</span></a>
                 <% if(!currUser ) { %>
-                <a class="nav-link" href="/signup"><b>Sign Up</b></a>
-                <a class="nav-link" href="/login"><b>Login</b></a>
+                <a class="nav-link" href="/signup"><i class="fa-regular fa-user mobile-nav-icon" aria-hidden="true"></i><b>Sign Up</b></a>
+                <a class="nav-link" href="/login"><i class="fa-solid fa-right-to-bracket mobile-nav-icon" aria-hidden="true"></i><b>Login</b></a>
                 <% } %> <% if(currUser ) { %>
-                <a class="nav-link" href="/cart"
-                    ><i class="fa fa-shopping-cart"></i> Cart</a
-                >
-                <a class="nav-link" href="/logout">Log out</a>
+                <a class="nav-link mobile-account-link" href="/account"><i class="fa-regular fa-user mobile-nav-icon" aria-hidden="true"></i> My account</a>
+                <form class="mobile-logout" action="/logout" method="POST"><button type="submit" class="nav-link mobile-account-link"><i class="fa-solid fa-right-from-bracket mobile-nav-icon" aria-hidden="true"></i> Log out</button></form>
+                <div class="nav-item dropdown desktop-account-menu">
+                    <button class="nav-link dropdown-toggle account-nav-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fa-regular fa-user" aria-hidden="true"></i> My account</button>
+                    <ul class="dropdown-menu dropdown-menu-end account-nav-menu">
+                        <li><a class="dropdown-item" href="/account">My account</a></li>
+                        <li><hr class="dropdown-divider" /></li>
+                        <li><form action="/logout" method="POST"><button type="submit" class="dropdown-item">Log out</button></form></li>
+                    </ul>
+                </div>
                 <% } %>
             </div>
         </div>

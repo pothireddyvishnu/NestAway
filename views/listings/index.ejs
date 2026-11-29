@@ -1,72 +1,57 @@
 <% layout('/layouts/boilerplate') %>
+<% block('pageStyles').append('<link rel="stylesheet" href="/css/listing-cards.css">') %>
+<% block('pageStyles').append('<link rel="stylesheet" href="/css/explore.css">') %>
 
-<!-- <h1>All Listings</h1> -->
-<!-- <form method="GET" action="/listings/new">
-    <button>Create New Listing</button>
-</form> -->
+<section class="explore-heading listings-intro" aria-labelledby="explore-title">
+    <div class="listings-intro-copy">
+        <p class="eyebrow">Where stays meet journeys</p>
+        <h1 id="explore-title">Find your next <span>happy place.</span></h1>
+        <p class="listings-intro-description">From city escapes to quiet corners. Discover a stay that feels like you.</p>
+    </div>
+    <p class="listings-intro-note"><i class="fa-regular fa-compass" aria-hidden="true"></i><span>A little escape,<br />a new story.</span></p>
+</section>
 
-<div id="filters" class="filter-info-links">
-    <a href="/listings" class="filter">
-        <div><i class="fa-solid fa-fire"></i></div>
-        <p>Trending</p>
-    </a>
-    <a href="/listings?category=Rooms" class="filter">
-        <div><i class="fa-solid fa-bed"></i></div>
-        <p>Rooms</p>
-    </a>
-    <a href="/listings?category=Iconic Cities" class="filter">
-        <div><i class="fa-solid fa-mountain-city"></i></div>
-        <p>Iconic Cities</p>
-    </a>
-    <a href="/listings?category=Mountains" class="filter">
-        <div><i class="fa-solid fa-mountain"></i></div>
-        <p>Mountains</p>
-    </a>
-    <a href="/listings?category=Castles" class="filter">
-        <div><i class="fa-brands fa-fort-awesome"></i></div>
-        <p>Castles</p>
-    </a>
-    <a href="/listings?category=Amazing Pools" class="filter">
-        <div><i class="fa-solid fa-person-swimming"></i></div>
-        <p>Amazing Pools</p>
-    </a>
-
-    <a href="/listings?category=Camping" class="filter">
-        <div><i class="fa-solid fa-campground"></i></i></div>
-        <p>Camping</p>
-    </a>
-
-    <a href="/listings?category=Farms" class="filter">
-        <div><i class="fa-solid fa-cow"></i></div>
-        <p>Farms</p>
-    </a>
-    <a href="/listings?category=Arctic" class="filter">
-        <div><i class="fa-solid fa-snowflake"></i></div>
-        <p>Arctic</p>
-    </a>
-    <a href="/listings?category=Domes" class="filter">
-        <div><i class="fa-solid fa-igloo"></i></div>
-        <p>Domes</p>
-    </a>
-    <a href="/listings?category=Boats" class="filter">
-        <div><i class="fa-solid fa-ship"></i></div>
-        <p>Boats</p>
-    </a>
-
-    <div class="tax-toggle ms-auto">
-        <div class="form-check-reverse form-switch">
+<div class="filter-toolbar">
+    <nav id="filters" aria-label="Stay categories">
+        <% const categories = [
+            ['', 'Trending', 'fa-solid fa-fire'],
+            ['Rooms', 'Rooms', 'fa-solid fa-bed'],
+            ['Iconic Cities', 'Iconic Cities', 'fa-solid fa-mountain-city'],
+            ['Mountains', 'Mountains', 'fa-solid fa-mountain'],
+            ['Castles', 'Castles', 'fa-brands fa-fort-awesome'],
+            ['Amazing Pools', 'Amazing Pools', 'fa-solid fa-person-swimming'],
+            ['Camping', 'Camping', 'fa-solid fa-campground'],
+            ['Farms', 'Farms', 'fa-solid fa-cow'],
+            ['Arctic', 'Arctic', 'fa-solid fa-snowflake'],
+            ['Domes', 'Domes', 'fa-solid fa-igloo'],
+            ['Boats', 'Boats', 'fa-solid fa-ship'],
+        ]; %>
+        <% for (const [value, label, icon] of categories) {
+            const query = new URLSearchParams();
+            if (search) query.set('search', search);
+            if (value) query.set('category', value);
+            const active = (category || '') === value;
+        %>
+            <a href="/listings<%= query.size ? '?' + query.toString() : '' %>" class="category-chip"<% if (active) { %> aria-current="page"<% } %>>
+                <i class="<%= icon %>" aria-hidden="true"></i>
+                <span><%= label %></span>
+            </a>
+        <% } %>
+    </nav>
+    <div class="tax-toggle">
+        <label class="gst-control form-switch" for="switchCheckDefault">
+            <span>Show price with GST</span>
             <input
                 class="form-check-input"
                 type="checkbox"
                 role="switch"
                 id="switchCheckDefault"
             />
-            <label class="form-check-label" for="switchCheckDefault"
-                >Display total after taxes</label
-            >
-        </div>
+        </label>
     </div>
 </div>
+
+<div class="results-heading"><h2><%= category || (search ? 'Search results' : 'Explore stays') %></h2><span><%= allListings.length %> <%= allListings.length === 1 ? 'stay' : 'stays' %><% if(search) { %> for “<%= search %>”<% } %></span></div>
 
 <% if(allListings.length === 0) { %>
     <div class="alert alert-warning text-center mt-4">
@@ -80,7 +65,7 @@
     </div>
 <% } %>
 
-<div class="row row-cols-lg-3 row-cols-md-3 row-cols-sm-1 mt-3">
+<div class="row row-cols-lg-3 row-cols-md-2 row-cols-2 mt-3 listing-grid">
     <% for (let listing of allListings){ %>
     <div class="col mb-4 d-flex align-items-stretch">
         <div class="card listing-card popup-card w-100">
@@ -88,23 +73,44 @@
                 <img
                     src="<%= listing.image.url %>"
                     class="card-img-top"
-                    alt="Listing_Image"
-                    style="height: 20rem"
+                    alt="<%= listing.title %>"
+                    loading="lazy"
                 />
             </a>
-            <div class="card-img-overlay"></div>
-            <div class="card-body d-flex flex-column justify-content-between">
-                <div>
-                    <p class="card-text">
-                        <b><%= listing.title %> </b>
-                        <br />
-                        &#8377; <%= listing.price.toLocaleString('en-IN') %> / Night
-                        <i class="tax-info"> &nbsp;&nbsp; +18% GST</i>
-                    </p>
-                </div>
 
+            <div class="card-body listing-summary">
+                <h3 class="listing-card-title"><a href="/listings/<%= listing._id %>" class="listing-title"><%= listing.title %></a></h3>
+                <p class="listing-location"><%= listing.location %>, <%= listing.country %></p>
+                <p class="listing-card-rating">
+                    <% if (listing.reviewCount) { %>
+                        <i class="fa-solid fa-star" aria-hidden="true"></i>
+                        <strong><%= listing.averageRating %><span class="visually-hidden"> out of 5</span></strong>
+                        <span>· <%= listing.reviewCount %> <%= listing.reviewCount === 1 ? 'review' : 'reviews' %></span>
+                    <% } else { %>
+                        <span>No reviews yet</span>
+                    <% } %>
+                </p>
+                <div class="listing-price-row gst-price-row">
+                    <span class="nightly-price">
+                        <span class="price-amount-slot">
+                            <span class="price-sizer" aria-hidden="true"><%= new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(listing.price) %></span>
+                            <span class="price-sizer" aria-hidden="true"><%= new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(Math.round((listing.price * 1.18 + Number.EPSILON) * 100) / 100) %></span>
+                            <span class="listing-price" data-base-price="<%= listing.price %>" aria-live="polite"><%= new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(listing.price) %></span>
+                        </span>
+                        <span class="price-period">/ night</span>
+                    </span>
+                </div>
             </div>
         </div>
     </div>
     <% } %>
 </div>
+
+<% if (allListings.length > 0) { %>
+<div class="tax-toggle floating-gst" id="floatingGst" hidden>
+    <label class="gst-control form-switch" for="floatingGstSwitch">
+        <span>Show price with GST</span>
+        <input class="form-check-input" type="checkbox" role="switch" id="floatingGstSwitch" />
+    </label>
+</div>
+<% } %>

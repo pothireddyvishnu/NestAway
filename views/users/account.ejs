@@ -1,0 +1,104 @@
+<% layout('/layouts/boilerplate') %>
+<% block('pageStyles').append('<link rel="stylesheet" href="/css/account.css">') %>
+<section class="profile-page" aria-labelledby="profile-heading">
+    <header class="profile-header">
+        <div><p class="eyebrow">YOUR NESTAWAY</p><h1 id="profile-heading">My account</h1><p>Your profile, your stays, your next adventure.</p></div>
+        <a class="btn btn-outline-dark" href="/listings">Explore stays</a>
+    </header>
+    <div class="profile-layout">
+        <aside class="profile-panel">
+            <span class="profile-avatar" aria-hidden="true"><%= currUser.username.charAt(0).toUpperCase() %></span>
+            <h2><%= currUser.username %></h2>
+            <p class="profile-caption">Welcome to your corner of NestAway.</p>
+            <dl class="profile-details"><dt>Username</dt><dd><%= currUser.username %></dd><dt>Email address</dt><dd><%= currUser.email %></dd></dl>
+            <nav class="profile-links" aria-label="Account sections"><a href="#account-bookings"><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i> My bookings</a><a href="#account-hosting"><i class="fa-solid fa-house" aria-hidden="true"></i> My listings</a><a href="#account-reviews"><i class="fa-regular fa-star" aria-hidden="true"></i> My reviews</a><form action="/logout" method="POST"><button type="submit" class="profile-logout"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Log out</button></form></nav>
+        </aside>
+        <div class="profile-main">
+            <div class="profile-stats">
+                <a href="#account-bookings"><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i><strong><%= bookings.length %></strong><span>Booked stays</span></a>
+                <a href="#account-hosting"><i class="fa-solid fa-house" aria-hidden="true"></i><strong><%= hostedListings.length %></strong><span>Hosted listings</span></a>
+                <a href="#account-reviews"><i class="fa-regular fa-star" aria-hidden="true"></i><strong><%= myReviews.length %></strong><span>My reviews</span></a>
+            </div>
+            <section class="profile-section" id="account-bookings">
+                <div class="profile-section-heading"><h2>My bookings</h2><% if (bookings.length) { %><a href="/cart">Manage bookings</a><% } %></div>
+                <% if (!bookings.length) { %>
+                    <div class="profile-empty"><i class="fa-solid fa-suitcase-rolling" aria-hidden="true"></i><h3>Your next journey is waiting</h3><p>You haven't booked a stay yet. Find a place for your next escape.</p><a class="btn add-btn" href="/listings">Find a stay</a></div>
+                <% } else { %>
+                    <div class="profile-stays"><% for (const stay of bookings) { %>
+                        <a class="profile-stay" href="/listings/<%= stay._id %>"><img src="<%= stay.image.url %>" alt="<%= stay.title %>" loading="lazy" /><div><h3><%= stay.title %></h3><p><%= stay.location %>, <%= stay.country %></p><span><strong>&#8377;<%= stay.price.toLocaleString('en-IN') %></strong> / night</span></div></a>
+                    <% } %></div>
+                <% } %>
+            </section>
+            <section class="profile-section" id="account-hosting">
+                <div class="profile-section-heading"><h2>My listings</h2><% if (hostedListings.length) { %><a href="/listings/new">Add a listing</a><% } %></div>
+                <% if (!hostedListings.length) { %>
+                    <div class="profile-empty"><i class="fa-solid fa-house" aria-hidden="true"></i><h3>Make room for a new story</h3><p>Share your home and welcome someone to their next favourite place.</p><a class="btn btn-outline-dark" href="/listings/new">Create a listing</a></div>
+                <% } else { %>
+                    <div class="hosted-grid"><% for (const stay of hostedListings) { %>
+                        <article class="hosted-card">
+                            <a class="hosted-photo" href="/listings/<%= stay._id %>" aria-label="View <%= stay.title %>"><img src="<%= stay.image.url %>" alt="<%= stay.title %>" loading="lazy" /></a>
+                            <div class="hosted-info">
+                                <h3><a href="/listings/<%= stay._id %>"><%= stay.title %></a></h3>
+                                <p class="hosted-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= stay.location %>, <%= stay.country %></p>
+                                <p class="hosted-price"><strong>&#8377;<%= stay.price.toLocaleString('en-IN') %></strong> <span>/ night</span></p>
+                                <div class="hosted-actions">
+                                    <a class="btn btn-outline-dark btn-sm" href="/listings/<%= stay._id %>">View</a>
+                                    <a class="btn btn-outline-dark btn-sm" href="/listings/<%= stay._id %>/edit"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Edit</a>
+                                    <form method="POST" action="/listings/<%= stay._id %>?_method=DELETE" data-confirm="Delete “<%= stay.title %>” and its reviews?">
+                                        <input type="hidden" name="returnTo" value="account" />
+                                        <button class="btn btn-outline-danger btn-sm" type="submit"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Delete</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </article>
+                    <% } %></div>
+                <% } %>
+            </section>
+            <section class="profile-section" id="account-reviews">
+                <div class="profile-section-heading"><h2>My reviews</h2><span class="profile-review-count"><%= myReviews.length %> <%= myReviews.length === 1 ? 'review' : 'reviews' %></span></div>
+                <% if (!myReviews.length) { %>
+                    <div class="profile-empty"><i class="fa-regular fa-star" aria-hidden="true"></i><h3>Your experiences belong here</h3><p>Reviews you write on stays will appear here, so you can find and manage them in one place.</p><a class="btn btn-outline-dark" href="/listings">Explore stays</a></div>
+                <% } else { %>
+                    <div class="hosted-grid">
+                        <% for (const review of myReviews) {
+                            const stay = review.listing;
+                            const reviewUrl = stay ? '/listings/' + stay._id + '#stay-reviews' : null;
+                            const hasPhoto = Boolean(stay?.image?.url);
+                        %>
+                            <article class="hosted-card<%= hasPhoto ? '' : ' hosted-card--text-only' %>">
+                                <% if (hasPhoto) { %>
+                                    <a class="hosted-photo" href="<%= reviewUrl %>" aria-label="View reviews for <%= stay.title %>">
+                                        <img src="<%= stay.image.url %>" alt="<%= stay.title %>" loading="lazy" />
+                                    </a>
+                                <% } %>
+                                <div class="hosted-info">
+                                    <% if (stay) { %>
+                                        <h3><a href="<%= reviewUrl %>"><%= stay.title %></a></h3>
+                                        <p class="hosted-location"><i class="fa-solid fa-location-dot" aria-hidden="true"></i> <%= [stay.location, stay.country].filter(Boolean).join(', ') %></p>
+                                    <% } else { %>
+                                        <h3>Listing no longer available</h3>
+                                    <% } %>
+                                    <div class="profile-review-top">
+                                        <span class="profile-review-rating"><i class="fa-solid fa-star" aria-hidden="true"></i> <%= review.rating %> / 5</span>
+                                        <% if (review.createdAt) { const date = new Date(review.createdAt); %>
+                                            <time datetime="<%= date.toISOString() %>"><%= date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) %></time>
+                                        <% } %>
+                                    </div>
+                                    <p class="profile-review-comment"><%= review.comment %></p>
+                                    <% if (stay) { %>
+                                        <div class="hosted-actions hosted-actions--review">
+                                            <a class="btn btn-outline-dark btn-sm" href="<%= reviewUrl %>">View stay</a>
+                                            <form data-confirm="Delete this review?" action="/listings/<%= stay._id %>/reviews/<%= review._id %>?_method=DELETE" method="POST">
+                                                <button class="btn btn-outline-danger btn-sm" type="submit"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Delete review</button>
+                                            </form>
+                                        </div>
+                                    <% } %>
+                                </div>
+                            </article>
+                        <% } %>
+                    </div>
+                <% } %>
+            </section>
+        </div>
+    </div>
+</section>
