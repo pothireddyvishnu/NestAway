@@ -9,8 +9,17 @@ const {
 } = require("../middleware.js");
 const listingController = require("../controllers/listings.js");
 const multer = require("multer");
-const { storage } = require("../cloudConfig.js");
-const upload = multer({ storage });
+const ExpressError = require("../utils/ExpressError.js");
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 10 * 1024 * 1024, files: 1, fields: 12 },
+    fileFilter(req, file, callback) {
+        if (!file.mimetype.startsWith("image/")) {
+            return callback(new ExpressError(400, "Choose a valid image file."));
+        }
+        callback(null, true);
+    },
+});
 
 router
     .route("/")

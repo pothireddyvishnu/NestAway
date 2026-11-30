@@ -1,5 +1,4 @@
 const cloudinary = require("cloudinary").v2;
-const { CloudinaryStorage } = require("multer-storage-cloudinary");
 
 cloudinary.config({
     cloud_name: process.env.CLOUD_NAME,
@@ -7,15 +6,17 @@ cloudinary.config({
     api_secret: process.env.CLOUD_API_SECRET,
 });
 
-const storage = new CloudinaryStorage({
-    cloudinary: cloudinary,
-    params: {
-        folder: "nestaway_DEV",
-        allowedformat: ["png", "jpg", "jpeg"],
-    },
-});
+function uploadListingImage(file) {
+    return new Promise((resolve, reject) => {
+        const stream = cloudinary.uploader.upload_stream({
+            folder: "nestaway_DEV",
+            resource_type: "image",
+        }, (error, result) => {
+            if (error) return reject(error);
+            resolve({ url: result.secure_url, filename: result.public_id });
+        });
+        stream.end(file.buffer);
+    });
+}
 
-module.exports = {
-    cloudinary,
-    storage,
-};
+module.exports = { cloudinary, uploadListingImage };

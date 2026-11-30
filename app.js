@@ -1,6 +1,6 @@
 // Project Name :- NestAway -- Where Stays Meet Journeys
 if (process.env.NODE_ENV != "production") {
-    require("dotenv").config();
+    require("dotenv").config({ quiet: true });
 }
 
 const express = require("express");
@@ -11,7 +11,7 @@ const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate");
 const ExpressError = require("./utils/ExpressError.js");
 const session = require("express-session");
-const MongoStore = require("connect-mongo");
+const { MongoStore } = require("connect-mongo");
 const flash = require("connect-flash");
 const passport = require("passport");
 const localStrategy = require("passport-local");
@@ -107,7 +107,7 @@ app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
 app.use("/", userRouter);
 
-app.all("*", (req, res, next) => {
+app.use((req, res, next) => {
     next(new ExpressError(404, "Page Not Found!"));
 });
 

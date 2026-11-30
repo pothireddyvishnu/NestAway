@@ -1,6 +1,6 @@
 const ExpressError = require("../utils/ExpressError.js");
 const Listing = require("../models/listing");
-const { cloudinary } = require("../cloudConfig.js");
+const { cloudinary, uploadListingImage } = require("../cloudConfig.js");
 const mbxGeocoding = require("@mapbox/mapbox-sdk/services/geocoding");
 const mapToken = process.env.MAP_TOKEN;
 const geocodingClient = mbxGeocoding({ accessToken: mapToken });
@@ -94,13 +94,13 @@ async function resolveMapLocation({ location, country }, mapPin) {
 
 module.exports.createListing = async (req, res) => {
     const { mapPin, ...details } = req.body.listing;
+    if (!req.file) throw new ExpressError(400, "Choose a cover photo.");
     const mapLocation = await resolveMapLocation(details, mapPin);
-    let url = req.file.path;
-    let filename = req.file.filename;
+    const image = await uploadListingImage(req.file);
 
     const newListing = new Listing({ ...details, ...mapLocation });
     newListing.owner = req.user._id;
-    newListing.image = { url, filename };
+    newListing.image = image;
 
 
     await newListing.save();
@@ -131,10 +131,8 @@ module.exports.updateListing = async (req, res) => {
     }
     listing.set(details);
 
-    if (typeof req.file !== "undefined") {
-        let url = req.file.path;
-        let filename = req.file.filename;
-        listing.image = { url, filename };
+    if (req.file) {
+        listing.image = await uploadListingImage(req.file);
     }
     await listing.save();
     req.flash("success", "Listing Updated!");
